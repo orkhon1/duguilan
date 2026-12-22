@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="mn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="Авьяас хөгжил багийн дугуйлан, багш нарын танилцуулга. Хүүхэд бүрийн сонирхлыг нээж, хамтдаа хөгжицгөөе.">
+  <title>Авьяас хөгжил баг | Хамтдаа хөгжицгөөе</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap topbar">
+      <a class="brand" href="#top" aria-label="Авьяас хөгжил баг — нүүр хуудас"><img class="brand-logo" src="images/logo.jpg" alt="" aria-hidden="true"><span>Авьяас хөгжил<small>БАГШ НАРЫН НЭГДЭЛ</small></span></a>
+      <a class="top-link" href="#clubs">Дугуйлангууд <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> ХАМТДАА СУРАЛЦАЖ, ХАМТДАА ХӨГЖЬЕ</p>
+          <h1>Хүүхэд бүрийн<br><em>авьяасыг</em> нээе.</h1>
+          <p class="hero-lead">Сонирхол бүр хөгжих боломж. Манай багш нар хүүхэд бүрд өөрийн замаа олоход нь тусална.</p>
+          <a class="btn" href="#clubs">Дугуйлан сонгох <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
+          <div class="art-note note-one">✳</div><div class="art-note note-two">♫</div><div class="art-note note-three">⌘</div>
+          <div class="art-center"><span>✦</span><b>Сонирхол<br>бол боломж</b></div>
+          <div class="art-caption">ӨӨРИЙНХӨӨРӨӨ ГЯЛАЛЗ</div>
+        </div>
+      </div>
+      <div class="hero-bottom"><div class="wrap"><span>01</span> ЧИГЛЭЛЭЭ СОНГО · СОНИРХЛОО ХӨГЖҮҮЛ · ӨӨРИЙГӨӨ НЭЭ</div></div>
+    </section>
+    <section class="intro wrap" aria-labelledby="about-title">
+      <div><p class="eyebrow">БИДНИЙ ТУХАЙ</p><h2 id="about-title">Хөгжих орон зайг<br>хамтдаа бүтээнэ.</h2></div>
+      <div class="intro-copy"><p>“Авьяас хөгжил” баг нь технологи, урлаг, хэл, математикийн чиглэлээр дугуйлан хичээллүүлдэг багш нарын нэгдэл юм. Бид туршлагаа хуваалцаж, хүүхэд бүрийн бүтээлч сэтгэлгээг дэмжин ажилладаг.</p><a href="#clubs" class="text-link">Бүх чиглэлтэй танилцах <span aria-hidden="true">→</span></a></div>
+    </section>
+        <section class="teachers-section" aria-labelledby="teachers-title">
+      <div class="wrap"><div class="section-heading"><div><p class="eyebrow">МАНАЙ БАГ</p><h2 id="teachers-title">Багш нарын танилцуулга</h2></div><p class="section-hint">Манай багш нартай<br>танилцаарай.</p></div><div class="teacher-grid"></div></div>
+    </section>
+    <section class="clubs-section" id="clubs" aria-labelledby="clubs-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">СОНИРХЛОО ОЛООРОЙ</p><h2 id="clubs-title">Манай дугуйлангууд</h2></div><p class="section-hint">Дэлгэрэнгүйг харахын тулд<br>дугуйлан дээр дарна уу.</p></div>
+        <nav class="filters" aria-label="Дугуйланг чиглэлээр шүүх"></nav>
+        <div class="grid" aria-live="polite"></div>
+        <p class="empty-state" hidden>Энэ чиглэлд одоогоор дугуйлан алга байна.</p>
+        <section class="club-public-projects" aria-labelledby="club-projects-title">
+          <div class="section-heading"><div><p class="eyebrow">БИДНИЙ ХИЙЖ БУЙ АЖИЛ</p><h2 id="club-projects-title">Дугуйлангийн ажлууд</h2></div><p class="section-hint">Багш нарын оруулсан зураг,<br>бичлэг, тайлбар.</p></div>
+          <div class="club-project-feed" aria-live="polite"></div>
+          <p class="club-feed-empty">Серверийг холбоход багш нарын оруулсан ажлууд энд харагдана.</p>
+        </section>
+      </div>
+    </section>
+    <section class="achievements-section" aria-labelledby="achievements-title">
+      <div class="wrap">
+        <div class="section-heading"><div><p class="eyebrow">БИДНИЙ БАХАРХАЛ</p><h2 id="achievements-title">Сурагчдын амжилт</h2></div><p class="section-hint">Олимпиад, уралдаан,<br>бүтээлээрээ манлайлсан нь.</p></div>
+        <div class="achievement-grid"></div>
+        <div class="teacher-access" id="teacher-access" hidden>
+          <form class="teacher-login" id="teacher-login">
+            <label>Багшийн имэйл<input name="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
+            <label>Нууц үг<input name="password" type="password" autocomplete="current-password" required></label>
+            <button type="submit">Нэвтрэх</button>
+          </form>
+          <button class="teacher-logout" id="teacher-logout" type="button" hidden>Гарах</button>
+          <p class="teacher-auth-status" id="teacher-auth-status" role="status" aria-live="polite"></p>
+        </div>        <details class="achievement-manager">
+          <summary><span class="manager-icon" aria-hidden="true">＋</span><span><b>Сурагчийн амжилт нэмэх</b><small>Зураг, дугуйлан болон амжилтын мэдээллээ оруулна</small></span><span class="manager-chevron" aria-hidden="true">⌄</span></summary>
+          <p class="achievement-local-note" hidden>Хуваалцсан сервер тохируулаагүй тул энэ мэдээлэл зөвхөн энэ браузерт хадгалагдана.</p>
+          <form class="achievement-form">
+            <label>Сурагчийн нэр<input name="student" type="text" maxlength="80" required placeholder="Овог, нэр"></label>
+            <label>Дугуйлан<select name="club" required></select></label>
+            <label>Хариуцсан багш<input name="teacher" type="text" maxlength="80" required placeholder="Багшийн нэр"></label>
+            <label>Гаргасан амжилт<input name="title" type="text" maxlength="120" required placeholder="Жишээ: Тэргүүн байр"></label>
+            <label>Тэмцээн, олимпиад<input name="event" type="text" maxlength="120" placeholder="Арга хэмжээний нэр"></label>
+            <label>Он<input name="year" type="number" min="2000" max="2100" placeholder="2026"></label>
+            <label class="achievement-photo-picker">Сурагчийн зураг<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG эсвэл WebP · 10 MB хүртэл</small></label>
+            <label class="achievement-detail-field">Нэмэлт тайлбар<textarea name="detail" rows="3" maxlength="500" placeholder="Байр, медаль, бүтээлийн талаар"></textarea></label>
+            <div class="achievement-preview" hidden><img alt="Сурагчийн зурагны урьдчилан харах"><span></span></div>
+            <button class="achievement-save" type="submit">Амжилтыг хадгалах <span aria-hidden="true">→</span></button>
+            <p class="achievement-status" role="status" aria-live="polite"></p>
+          </form>
+        </details>
+        <p class="achievement-empty">Одоогоор амжилтын мэдээлэл нэмээгүй байна.</p>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="brand footer-brand" href="#top"><img class="brand-logo" src="images/logo.jpg" alt="" aria-hidden="true"><span>Авьяас хөгжил<small>БАГШ НАРЫН НЭГДЭЛ</small></span></a><p>Хүүхэд бүрд хөгжих боломж.</p><span class="copyright">© <span id="year"></span> Авьяас хөгжил баг</span></div></footer>
+  <dialog aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Хаах">×</button><div class="dialog-content"></div></dialog>
+  <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/lib.es5/browser/index.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="backend-config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

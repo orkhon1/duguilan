@@ -1,0 +1,578 @@
+const clubs = [
+  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", color: "#5878d8" },
+  { icon: "🎨", name: "Дүрслэх урлаг, зураг", role: "Дүрслэх урлагийн багш", about: "Өнгө, дүрс, олон төрлийн арга барилаар өөрийн санааг бүтээл болгон илэрхийлнэ.", category: "Урлаг", color: "#df805b" },
+  { icon: "📖", name: "Орос шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг, уран зохиол уншиж, хэлний мэдрэмж болон унших чадвараа хөгжүүлнэ.", category: "Хэл", color: "#51a28b" },
+  { icon: "✍️", name: "Англи хэлээр эсээ бичих", role: "Англи хэлний багш", about: "Санаагаа цэгцэлж, англи хэлээр ойлгомжтой, өөрийн өнгө аястай бичиж сурна.", category: "Хэл", color: "#9374cf" },
+  { icon: "📐", name: "Бага ангийн математик", role: "Бага ангийн багш", about: "Сэтгэн бодох чадвараа хөгжүүлж, математикийн сонирхолтой бодлого, даалгаврыг хамтдаа бодно.", category: "Технологи, математик", color: "#4195a2" },
+  { icon: "🎸", name: "Укүлэлэ", role: "Хөгжмийн багш", about: "Укүлэлэгийн үндсэн аккорд, хэмнэл сурч, дуртай аялгуугаа тоглож эхэлнэ.", category: "Урлаг", color: "#d39a4b" },
+  { icon: "🌸", name: "Бүжиг, Япон ятга хөгжим", role: "Хөгжмийн багш", about: "Бүжгийн хөдөлгөөн, Япон ятгын аялгуугаар дамжуулан урлаг, соёлтой танилцана.", category: "Урлаг", color: "#cf6f91" },
+  { icon: "🎤", name: "Дуулах урлаг", role: "Дууны багш", about: "Дуу хоолойн техник, зөв амьсгалд суралцаж, дуугаар өөрийгөө илэрхийлнэ.", category: "Урлаг", color: "#b070a2" }
+];
+
+// Багш бүрийн нэр, зэрэг дэв, амжилтыг энд тус тусад нь бичнэ.
+const teachers = [
+  { photo: "01.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "02.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "03.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "04.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "05.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "06.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "07.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "08.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" },
+  { photo: "09.jpg", name: "Нэрээ энд бичнэ үү", rank: "Зэрэг дэв", achievements: "Гаргасан амжилт" }
+];
+const achievementsStorageKey = "avyas-student-achievements";
+const supabaseConfig = window.AVYAS_SUPABASE || {};
+const sharedMode = Boolean(window.supabase && supabaseConfig.url && supabaseConfig.publishableKey);
+const supabaseClient = sharedMode ? window.supabase.createClient(supabaseConfig.url, supabaseConfig.publishableKey) : null;
+let studentAchievements = [];
+if (!sharedMode) {
+  try { studentAchievements = JSON.parse(localStorage.getItem(achievementsStorageKey) || "[]"); }
+  catch { localStorage.removeItem(achievementsStorageKey); }
+}
+const teacherGrid = document.querySelector(".teacher-grid");
+teachers.forEach((teacher, index) => {
+  const card = document.createElement("figure");
+  card.className = "teacher-card";
+  const image = document.createElement("img");
+  image.src = `images/teachers/${teacher.photo}`;
+  image.alt = `${teacher.name} багшийн зураг`;
+  image.loading = "lazy";
+  image.onerror = () => {
+    image.remove();
+    const placeholder = document.createElement("div");
+    placeholder.className = "teacher-placeholder";
+    placeholder.textContent = "Зураг нэмнэ";
+    card.insertBefore(placeholder, caption);
+  };
+  const caption = document.createElement("figcaption");
+  const teacherName = document.createElement("b");
+  teacherName.textContent = teacher.name || `Багш ${String(index + 1).padStart(2, "0")}`;
+  const teacherRank = document.createElement("small");
+  teacherRank.textContent = teacher.rank;
+  const teacherAchievements = document.createElement("small");
+  teacherAchievements.className = "teacher-achievements";
+  teacherAchievements.textContent = teacher.achievements;
+  caption.append(teacherName, teacherRank, teacherAchievements);
+  card.append(image, caption);
+  teacherGrid.append(card);
+});
+
+const achievementGrid = document.querySelector(".achievement-grid");
+const achievementEmpty = document.querySelector(".achievement-empty");
+const achievementForm = document.querySelector(".achievement-form");
+const achievementStatus = document.querySelector(".achievement-status");
+const achievementPhoto = achievementForm.elements.photo;
+const achievementPreview = document.querySelector(".achievement-preview");
+const achievementPreviewImage = achievementPreview.querySelector("img");
+const achievementManager = document.querySelector(".achievement-manager");
+const teacherAccess = document.querySelector("#teacher-access");
+const teacherLogin = document.querySelector("#teacher-login");
+const teacherLogout = document.querySelector("#teacher-logout");
+const teacherAuthStatus = document.querySelector("#teacher-auth-status");
+const localStorageNote = document.querySelector(".achievement-local-note");
+let currentTeacherSession = null;
+clubs.forEach(club => {
+  const option = document.createElement("option");
+  option.value = club.name;
+  option.textContent = club.name;
+  achievementForm.elements.club.append(option);
+});
+
+function renderAchievements() {
+  achievementGrid.replaceChildren();
+  achievementEmpty.hidden = studentAchievements.length > 0;
+  studentAchievements.forEach(achievement => {
+    const card = document.createElement("article");
+    card.className = "achievement-card";
+    if (achievement.photo) {
+      const photo = document.createElement("img");
+      photo.className = "achievement-photo";
+      photo.src = achievement.photo;
+      photo.alt = `${achievement.student} сурагчийн зураг`;
+      photo.loading = "lazy";
+      photo.onerror = () => photo.remove();
+      card.append(photo);
+    }
+    const badge = document.createElement("span");
+    badge.className = "achievement-badge";
+    badge.setAttribute("aria-hidden", "true");
+    badge.textContent = "🏅";
+    const title = document.createElement("h3");
+    title.textContent = achievement.title;
+    const student = document.createElement("p");
+    student.className = "achievement-student";
+    student.textContent = achievement.student;
+    const context = document.createElement("p");
+    context.className = "achievement-context";
+    context.textContent = [achievement.club, achievement.teacher].filter(Boolean).join(" · ");
+    const event = document.createElement("p");
+    event.className = "achievement-event";
+    event.textContent = [achievement.event, achievement.year].filter(Boolean).join(" · ");
+    card.append(badge, title, student);
+    if (context.textContent) card.append(context);
+    if (event.textContent) card.append(event);
+    if (achievement.detail) {
+      const detail = document.createElement("p");
+      detail.className = "achievement-detail";
+      detail.textContent = achievement.detail;
+      card.append(detail);
+    }
+    achievementGrid.append(card);
+  });
+}
+
+function compressAchievementPhoto(file) {
+  return new Promise((resolve, reject) => {
+    const source = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      const scale = Math.min(1, 900 / Math.max(image.naturalWidth, image.naturalHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(image.naturalWidth * scale);
+      canvas.height = Math.round(image.naturalHeight * scale);
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(source);
+      resolve(canvas.toDataURL("image/jpeg", 0.78));
+    };
+    image.onerror = () => { URL.revokeObjectURL(source); reject(new Error("Зургийг уншиж чадсангүй.")); };
+    image.src = source;
+  });
+}
+
+achievementPhoto.addEventListener("change", () => {
+  const file = achievementPhoto.files[0];
+  if (!file) return;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+    achievementPhoto.value = "";
+    achievementStatus.textContent = "JPG, PNG эсвэл WebP зураг 10 MB-аас бага байх ёстой.";
+    achievementStatus.classList.add("error");
+    return;
+  }
+  achievementPreviewImage.src = URL.createObjectURL(file);
+  achievementPreview.hidden = false;
+  achievementPreview.querySelector("span").textContent = file.name;
+  achievementStatus.textContent = "";
+  achievementStatus.classList.remove("error");
+});
+
+async function loadSharedAchievements() {
+  const { data, error } = await supabaseClient.from("student_achievements")
+    .select("id,student_name,club,teacher_name,title,event,year,detail,photo_path,created_at")
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  studentAchievements = data.map(row => ({
+    photo: supabaseClient.storage.from("student-achievements").getPublicUrl(row.photo_path).data.publicUrl,
+    student: row.student_name,
+    club: row.club,
+    teacher: row.teacher_name,
+    title: row.title,
+    event: row.event,
+    year: row.year,
+    detail: row.detail
+  }));
+  renderAchievements();
+}
+
+if (sharedMode) {
+  teacherAccess.hidden = false;
+  achievementManager.hidden = true;
+  localStorageNote.hidden = true;
+  teacherLogin.addEventListener("submit", async event => {
+    event.preventDefault();
+    teacherAuthStatus.textContent = "Нэвтэрч байна…";
+    const { error } = await supabaseClient.auth.signInWithPassword({
+      email: teacherLogin.elements.email.value.trim(),
+      password: teacherLogin.elements.password.value
+    });
+    teacherAuthStatus.textContent = error ? "Нэвтрэх мэдээлэл буруу байна." : "Амжилттай нэвтэрлээ.";
+  });
+  teacherLogout.addEventListener("click", () => supabaseClient.auth.signOut());
+  const updateTeacherAccess = session => {
+    currentTeacherSession = session;
+    teacherLogin.hidden = Boolean(session);
+    teacherLogout.hidden = !session;
+    achievementManager.hidden = !session;
+    teacherAuthStatus.textContent = session ? "Багшийн эрхээр нэвтэрсэн байна." : "Амжилт оруулахын тулд багш нэвтэрнэ үү.";
+  };
+  supabaseClient.auth.onAuthStateChange((_event, session) => updateTeacherAccess(session));
+  supabaseClient.auth.getSession().then(({ data }) => updateTeacherAccess(data.session));
+  loadSharedAchievements().catch(() => {
+    achievementEmpty.hidden = false;
+    achievementEmpty.textContent = "Өгөгдлийн сангийн тохиргоо дуусаагүй байна.";
+  });
+} else {
+  teacherAccess.hidden = true;
+  achievementManager.hidden = false;
+  localStorageNote.hidden = false;
+  renderAchievements();
+}
+
+achievementForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const submit = achievementForm.querySelector(".achievement-save");
+  const file = achievementPhoto.files[0];
+  if (!file) return;
+  if (sharedMode && !currentTeacherSession) {
+    achievementStatus.textContent = "Амжилт оруулахын тулд багшийн эрхээр нэвтэрнэ үү.";
+    achievementStatus.classList.add("error");
+    return;
+  }
+  submit.disabled = true;
+  achievementStatus.textContent = "Зургийг хадгалж байна…";
+  achievementStatus.classList.remove("error");
+  try {
+    const compressedPhoto = await compressAchievementPhoto(file);
+    const record = {
+      photo: compressedPhoto,
+      student: achievementForm.elements.student.value.trim(),
+      club: achievementForm.elements.club.value,
+      teacher: achievementForm.elements.teacher.value.trim(),
+      title: achievementForm.elements.title.value.trim(),
+      event: achievementForm.elements.event.value.trim(),
+      year: achievementForm.elements.year.value,
+      detail: achievementForm.elements.detail.value.trim()
+    };
+    if (sharedMode) {
+      const imageBlob = await (await fetch(compressedPhoto)).blob();
+      const photoPath = `${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
+      const { error: uploadError } = await supabaseClient.storage.from("student-achievements").upload(photoPath, imageBlob, { contentType: "image/jpeg", upsert: false });
+      if (uploadError) throw uploadError;
+      const { error: insertError } = await supabaseClient.from("student_achievements").insert({
+        student_name: record.student, club: record.club, teacher_name: record.teacher,
+        title: record.title, event: record.event, year: record.year, detail: record.detail, photo_path: photoPath
+      });
+      if (insertError) throw insertError;
+      await loadSharedAchievements();
+      achievementStatus.textContent = "Амжилт нийтлэгдлээ. Бусад хүн сайтаа шинэчлэхэд харна.";
+    } else {
+      studentAchievements = [record, ...studentAchievements];
+      localStorage.setItem(achievementsStorageKey, JSON.stringify(studentAchievements));
+      renderAchievements();
+      achievementStatus.textContent = "Амжилт энэ браузерт хадгалагдлаа. Бусдад харагдуулахын тулд сервер холбоно.";
+    }
+    achievementForm.reset();
+    achievementPreview.hidden = true;
+    achievementPreviewImage.removeAttribute("src");
+  } catch {
+    achievementStatus.textContent = "Хадгалж чадсангүй. Серверийн тохиргоо болон зурагны хэмжээг шалгана уу.";
+    achievementStatus.classList.add("error");
+  } finally {
+    submit.disabled = false;
+  }
+});const grid = document.querySelector(".grid");
+const nav = document.querySelector(".filters");
+const dialog = document.querySelector("dialog");
+const emptyState = document.querySelector(".empty-state");
+const categories = ["Бүгд", ...new Set(clubs.map(club => club.category))];
+clubs.forEach((club, index) => { club.id = `club-${index}`; });
+// Дугуйлан бүрийн хийж хэрэгжүүлж буй ажлыг энд зурагтай нь нэмнэ.
+const clubProjectsCache = new Map();
+let activeClub = null;
+
+function renderClubWorkSection(club, workSection) {
+  workSection.replaceChildren();
+  const heading = document.createElement("h4");
+  heading.textContent = "Хийж хэрэгжүүлж буй ажил";
+  workSection.append(heading);
+  const projects = clubProjectsCache.get(club.id) || [];
+  if (projects.length) {
+    const workGrid = document.createElement("div");
+    workGrid.className = "club-work-grid";
+    projects.forEach(project => {
+      const workCard = document.createElement("article");
+      workCard.className = "club-work-card";
+      if (project.mediaType?.startsWith("video/")) {
+        const video = document.createElement("video");
+        video.className = "club-work-media";
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        video.src = project.url;
+        workCard.append(video);
+      } else if (project.url) {
+        const photo = document.createElement("img");
+        photo.className = "club-work-media";
+        photo.src = project.url;
+        photo.alt = `${project.title || club.name} ажлын зураг`;
+        photo.loading = "lazy";
+        photo.onerror = () => photo.remove();
+        workCard.append(photo);
+      }
+      const title = document.createElement("h5");
+      title.textContent = project.title || "Ажлын нэр";
+      const date = document.createElement("p");
+      date.className = "club-work-date";
+      date.textContent = [project.createdAt, project.teacher].filter(Boolean).join(" · ");
+      const description = document.createElement("p");
+      description.className = "club-work-description";
+      description.textContent = project.description || "";
+      workCard.append(title);
+      if (date.textContent) workCard.append(date);
+      if (description.textContent) workCard.append(description);
+      workGrid.append(workCard);
+    });
+    workSection.append(workGrid);
+  } else {
+    const empty = document.createElement("p");
+    empty.className = "club-work-empty";
+    empty.textContent = "Энэ дугуйлангийн хийж хэрэгжүүлж буй ажил, зураг мэдээлэл удахгүй нэмэгдэнэ.";
+    workSection.append(empty);
+  }
+
+  if (!sharedMode) {
+    const note = document.createElement("p");
+    note.className = "club-work-note";
+    note.textContent = "Багш зураг, бичлэг оруулахын тулд серверийн тохиргоог эхлээд холбоно.";
+    workSection.append(note);
+    return;
+  }
+  if (!currentTeacherSession) {
+    const note = document.createElement("p");
+    note.className = "club-work-note";
+    note.textContent = "Багшийн эрхээр нэвтэрсний дараа зураг, бичлэг нэмэх боломжтой.";
+    const loginLink = document.createElement("a");
+    loginLink.href = "#achievements";
+    loginLink.textContent = "Багшаар нэвтрэх";
+    loginLink.addEventListener("click", () => dialog.close());
+    workSection.append(note, loginLink);
+    return;
+  }
+
+  const form = document.createElement("form");
+  form.className = "club-work-form";
+  form.innerHTML = `<label>Ажлын нэр<input name="title" type="text" maxlength="120" required placeholder="Жишээ: Роботын төсөл"></label>
+    <label>Зураг эсвэл бичлэг<input name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" required><small>Зураг эсвэл MP4/WebM бичлэг · 40 MB хүртэл</small></label>
+    <label class="club-work-description-field">Тайлбар<textarea name="description" rows="3" maxlength="600" required placeholder="Хийсэн ажил, зорилго, үр дүнгээ бичнэ үү"></textarea></label>
+    <div class="club-work-upload-preview" hidden></div>
+    <button class="club-work-submit" type="submit">Ажил нэмэх <span aria-hidden="true">→</span></button>
+    <p class="club-work-status" role="status" aria-live="polite"></p>`;
+  form.elements.media.addEventListener("change", () => {
+    const file = form.elements.media.files[0];
+    const preview = form.querySelector(".club-work-upload-preview");
+    preview.replaceChildren();
+    if (!file) { preview.hidden = true; return; }
+    const url = URL.createObjectURL(file);
+    const media = document.createElement(file.type.startsWith("video/") ? "video" : "img");
+    media.src = url;
+    if (media.tagName === "VIDEO") { media.controls = true; media.muted = true; }
+    else media.alt = "Ажлын зургийн урьдчилан харах";
+    const fileName = document.createElement("span");
+    fileName.textContent = file.name;
+    preview.append(media, fileName);
+    preview.hidden = false;
+  });
+  form.addEventListener("submit", event => submitClubWork(event, club, form));
+  workSection.append(form);
+}
+
+function openClub(club) {
+  activeClub = club;
+  const content = dialog.querySelector(".dialog-content");
+  content.style.setProperty("--card-accent", club.color);
+  content.replaceChildren();
+  const icon = document.createElement("div");
+  icon.className = "dialog-icon";
+  icon.textContent = club.icon;
+  const title = document.createElement("h3");
+  title.id = "dialog-title";
+  title.textContent = club.name;
+  const role = document.createElement("p");
+  role.className = "role";
+  role.textContent = club.role;
+  const about = document.createElement("p");
+  about.className = "club-about";
+  about.textContent = club.about;
+  const details = document.createElement("dl");
+  [["Чиглэл", club.category], ["Багш", club.role]].forEach(([label, value]) => {
+    const item = document.createElement("div");
+    const term = document.createElement("dt");
+    term.textContent = label;
+    const description = document.createElement("dd");
+    description.textContent = value;
+    item.append(term, description);
+    details.append(item);
+  });
+  const workSection = document.createElement("section");
+  workSection.className = "club-work-section";
+  content.append(icon, title, role, about, details, workSection);
+  renderClubWorkSection(club, workSection);
+  dialog.showModal();
+  if (sharedMode) loadClubProjects(club, workSection);
+}
+
+async function loadClubProjects(club, workSection) {
+  const { data, error } = await supabaseClient.from("club_projects")
+    .select("id,club_id,title,description,media_path,media_type,teacher_name,created_at")
+    .eq("club_id", club.id)
+    .order("created_at", { ascending: false });
+  if (error) {
+    const note = document.createElement("p");
+    note.className = "club-work-note error";
+    note.textContent = "Ажлын мэдээллийн сан тохируулаагүй байна.";
+    workSection.append(note);
+    return;
+  }
+  clubProjectsCache.set(club.id, data.map(row => ({
+    url: supabaseClient.storage.from("club-projects").getPublicUrl(row.media_path).data.publicUrl,
+    mediaType: row.media_type,
+    title: row.title,
+    description: row.description,
+    teacher: row.teacher_name,
+    createdAt: new Date(row.created_at).toLocaleDateString("mn-MN")
+  })));
+  if (activeClub?.id === club.id && workSection.isConnected) renderClubWorkSection(club, workSection);
+}
+
+function uploadClubMedia(file, club, status) {
+  return new Promise(async (resolve, reject) => {
+    if (!window.tus?.Upload) return reject(new Error("Upload сан ачаалагдсангүй."));
+    const { data: { session }, error } = await supabaseClient.auth.getSession();
+    if (error || !session) return reject(error || new Error("Багш нэвтрээгүй байна."));
+    const projectRef = new URL(supabaseConfig.url).hostname.split(".")[0];
+    const extension = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "video/mp4": "mp4", "video/webm": "webm", "video/quicktime": "mov" })[file.type];
+    const objectName = `${club.id}/${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+    const upload = new window.tus.Upload(file, {
+      endpoint: `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`,
+      retryDelays: [0, 3000, 5000, 10000, 20000],
+      headers: { authorization: `Bearer ${session.access_token}`, apikey: supabaseConfig.publishableKey },
+      metadata: { bucketName: "club-projects", objectName, contentType: file.type, cacheControl: "3600", upsert: "false" },
+      chunkSize: 6 * 1024 * 1024,
+      onError: reject,
+      onProgress: (uploaded, total) => { status.textContent = `Байршуулж байна… ${Math.round(uploaded / total * 100)}%`; },
+      onSuccess: () => resolve(objectName)
+    });
+    upload.start();
+  });
+}
+
+async function submitClubWork(event, club, form) {
+  event.preventDefault();
+  const file = form.elements.media.files[0];
+  const status = form.querySelector(".club-work-status");
+  const submit = form.querySelector(".club-work-submit");
+  const allowedTypes = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm", "video/quicktime"];
+  if (!file || !allowedTypes.includes(file.type) || file.size > 40 * 1024 * 1024) {
+    status.textContent = "Зөвшөөрсөн зураг/бичлэг сонгоно уу. Файл 40 MB-аас бага байх ёстой.";
+    status.classList.add("error");
+    return;
+  }
+  submit.disabled = true;
+  status.classList.remove("error");
+  try {
+    const mediaPath = await uploadClubMedia(file, club, status);
+    const { error } = await supabaseClient.from("club_projects").insert({
+      club_id: club.id,
+      club_name: club.name,
+      title: form.elements.title.value.trim(),
+      description: form.elements.description.value.trim(),
+      media_path: mediaPath,
+      media_type: file.type,
+      teacher_name: currentTeacherSession.user?.email || "Багш"
+    });
+    if (error) throw error;
+    await loadClubProjects(club, document.querySelector(".club-work-section"));
+    await loadClubProjectFeed();
+  } catch {
+    status.textContent = "Хадгалж чадсангүй. Нэвтрэлт болон серверийн тохиргоог шалгана уу.";
+    status.classList.add("error");
+  } finally {
+    if (submit.isConnected) submit.disabled = false;
+  }
+}
+
+async function loadClubProjectFeed() {
+  const feed = document.querySelector(".club-project-feed");
+  const empty = document.querySelector(".club-feed-empty");
+  feed.replaceChildren();
+  if (!sharedMode) {
+    empty.hidden = false;
+    empty.textContent = "Серверийг холбоход багш нарын оруулсан ажлууд энд харагдана.";
+    return;
+  }
+  try {
+    const { data, error } = await supabaseClient.from("club_projects")
+      .select("id,club_id,club_name,title,description,media_path,media_type,teacher_name,created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw error;
+    empty.hidden = data.length > 0;
+    if (!data.length) {
+      empty.textContent = "Одоогоор дугуйлангийн ажил нэмээгүй байна.";
+      return;
+    }
+    data.forEach(project => {
+      const card = document.createElement("article");
+      card.className = "club-feed-card";
+      const mediaUrl = supabaseClient.storage.from("club-projects").getPublicUrl(project.media_path).data.publicUrl;
+      const media = document.createElement(project.media_type.startsWith("video/") ? "video" : "img");
+      media.className = "club-feed-media";
+      media.src = mediaUrl;
+      if (media.tagName === "VIDEO") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
+      else { media.alt = `${project.title} — ${project.club_name}`; media.loading = "lazy"; }
+      const body = document.createElement("div");
+      body.className = "club-feed-body";
+      const clubLabel = document.createElement("p");
+      clubLabel.className = "club-feed-meta";
+      clubLabel.textContent = `${project.club_name} · ${new Date(project.created_at).toLocaleDateString("mn-MN")}`;
+      const title = document.createElement("h3");
+      title.textContent = project.title;
+      const description = document.createElement("p");
+      description.className = "club-feed-description";
+      description.textContent = project.description;
+      const teacher = document.createElement("small");
+      teacher.textContent = project.teacher_name;
+      body.append(clubLabel, title, description, teacher);
+      card.append(media, body);
+      feed.append(card);
+    });
+  } catch {
+    empty.hidden = false;
+    empty.textContent = "Дугуйлангийн ажлын мэдээллийг ачаалж чадсангүй.";
+  }
+}
+function render(filter = "Бүгд") {
+  grid.replaceChildren();
+  const visibleClubs = clubs.filter(club => filter === "Бүгд" || club.category === filter);
+  emptyState.hidden = visibleClubs.length > 0;
+  visibleClubs.forEach(club => {
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = "card";
+    card.style.setProperty("--card-accent", club.color);
+    card.setAttribute("aria-label", `${club.name} — дэлгэрэнгүй мэдээлэл`);
+    const icon = document.createElement("span");
+    icon.className = "card-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = club.icon;
+    const title = document.createElement("b");
+    title.textContent = club.name;
+    const role = document.createElement("small");
+    role.textContent = club.role;
+    const arrow = document.createElement("span");
+    arrow.className = "arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "↗";
+    card.append(icon, title, role, arrow);
+    card.addEventListener("click", () => openClub(club));
+    grid.append(card);
+  });
+  nav.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.textContent === filter)));
+}
+
+categories.forEach(category => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = category;
+  button.setAttribute("aria-pressed", "false");
+  button.addEventListener("click", () => render(category));
+  nav.append(button);
+});
+dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.close());
+dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+document.addEventListener("keydown", event => { if (event.key === "Escape" && dialog.open) dialog.close(); });
+document.querySelector("#year").textContent = new Date().getFullYear();
+render();
+loadClubProjectFeed();
