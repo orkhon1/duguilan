@@ -18,6 +18,18 @@
       <a class="top-link" href="#clubs">Дугуйлангууд <span aria-hidden="true">↗</span></a>
     </div>
   </header>
+          <div class="teacher-access teacher-access-top" id="teacher-access" hidden>
+            <h3 class="teacher-access-title">Багш нэвтрэх хэсэг</h3>
+            <p class="teacher-access-intro">Багш та өөрийн дугуйлангийн зураг, бичлэг, тайлбар оруулахын тулд энд нэвтэрнэ үү.</p>
+          <form class="teacher-login" id="teacher-login">
+            <label>Багшийн имэйл<input name="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
+            <label>Нууц үг<input name="password" type="password" autocomplete="current-password" required></label>
+            <button type="submit">Нэвтрэх</button>
+          </form>
+          <button class="teacher-logout" id="teacher-logout" type="button" hidden>Гарах</button>
+          <p class="teacher-auth-status" id="teacher-auth-status" role="status" aria-live="polite"></p>
+          </div>
+
   <main id="top">
     <section class="hero">
       <div class="wrap hero-inner">
@@ -60,15 +72,7 @@
       <div class="wrap">
         <div class="section-heading"><div><p class="eyebrow">БИДНИЙ БАХАРХАЛ</p><h2 id="achievements-title">Сурагчдын амжилт</h2></div><p class="section-hint">Олимпиад, уралдаан,<br>бүтээлээрээ манлайлсан нь.</p></div>
         <div class="achievement-grid"></div>
-        <div class="teacher-access" id="teacher-access" hidden>
-          <form class="teacher-login" id="teacher-login">
-            <label>Багшийн имэйл<input name="email" type="email" autocomplete="username" required placeholder="name@example.com"></label>
-            <label>Нууц үг<input name="password" type="password" autocomplete="current-password" required></label>
-            <button type="submit">Нэвтрэх</button>
-          </form>
-          <button class="teacher-logout" id="teacher-logout" type="button" hidden>Гарах</button>
-          <p class="teacher-auth-status" id="teacher-auth-status" role="status" aria-live="polite"></p>
-        </div>        <details class="achievement-manager">
+        <details class="achievement-manager">
           <summary><span class="manager-icon" aria-hidden="true">＋</span><span><b>Сурагчийн амжилт нэмэх</b><small>Зураг, дугуйлан болон амжилтын мэдээллээ оруулна</small></span><span class="manager-chevron" aria-hidden="true">⌄</span></summary>
           <p class="achievement-local-note" hidden>Хуваалцсан сервер тохируулаагүй тул энэ мэдээлэл зөвхөн энэ браузерт хадгалагдана.</p>
           <form class="achievement-form">
