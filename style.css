@@ -66,3 +66,16 @@ dialog{width:min(700px,calc(100% - 32px))}.club-about{color:#626c7f;font-size:13
 .achievement-card .achievement-badge{width:32px;height:32px;margin-bottom:8px;font-size:17px}
 .achievement-card h3{font-size:13px}
 @media(max-width:620px){.achievements-section{padding:38px 0 44px}.achievements-section .section-heading h2{font-size:25px}.achievement-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.achievement-photo{max-height:165px}}
+
+/* Багшийн зураг бүрийг ижил хөрөг хүрээнд тайралгүй багтаана */
+.teacher-card img{object-fit:contain;object-position:center;background:#f2f4f8}
+
+/* Багшийн картуудыг арай том харуулах */
+.teachers-section .wrap{width:min(1320px,calc(100% - 48px))}
+
+
+/* Амжилтын карт ганцаараа байсан ч бүтэн мөрөөр сунахгүй */
+.achievement-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));justify-content:start;align-items:start}
+.achievement-card{width:100%;max-width:340px}
+.achievement-photo{width:100%;height:190px;max-height:190px;object-fit:contain}
+@media(max-width:620px){.achievement-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}.achievement-card{max-width:none}.achievement-photo{height:165px;max-height:165px}}
