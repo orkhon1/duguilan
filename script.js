@@ -750,3 +750,190 @@ document.addEventListener("keydown", event => { if (event.key === "Escape" && di
 document.querySelector("#year").textContent = new Date().getFullYear();
 render();
 loadClubProjectFeed();
+
+// Shared PowerPoint library
+const presentationGrid = document.querySelector("#presentation-grid");
+const presentationEmpty = document.querySelector("#presentation-empty");
+const presentationManager = document.querySelector("#presentation-manager");
+const presentationLoginNote = document.querySelector("#presentation-login-note");
+const presentationForm = document.querySelector("#presentation-form");
+const presentationDialog = document.querySelector(".presentation-dialog");
+const presentationFrame = presentationDialog.querySelector("iframe");
+const presentationStage = presentationDialog.querySelector(".presentation-stage-inner");
+const presentationZoom = presentationDialog.querySelector('input[type="range"]');
+const presentationZoomValue = presentationDialog.querySelector(".presentation-zoom-value");
+let presentationItems = [];
+let presentationRequest = 0;
+
+function setPresentationScale(value) {
+  const scale = Math.max(0.5, Math.min(1.5, Number(value) / 100));
+  presentationZoom.value = String(Math.round(scale * 100));
+  presentationZoomValue.textContent = `${Math.round(scale * 100)}%`;
+  presentationStage.style.width = `${100 / scale}%`;
+  presentationStage.style.height = `${100 / scale}%`;
+  presentationStage.style.transform = `scale(${scale})`;
+}
+
+function openPresentation(item) {
+  const url = supabaseClient.storage.from("presentations").getPublicUrl(item.file_path).data.publicUrl;
+  const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
+  presentationDialog.querySelector(".presentation-view-title").textContent = item.title;
+  presentationFrame.src = officeUrl;
+  setPresentationScale(100);
+  presentationDialog.showModal();
+}
+
+async function loadPresentations() {
+  if (!sharedMode) {
+    presentationEmpty.hidden = false;
+    presentationEmpty.textContent = "PPT санг ашиглахын тулд Supabase тохиргоог холбоно уу.";
+    return;
+  }
+  const request = ++presentationRequest;
+  const { data, error } = await supabaseClient.from("presentations")
+    .select("id,title,file_path,file_name,created_at,created_by")
+    .order("created_at", { ascending: false });
+  if (request !== presentationRequest) return;
+  if (error) {
+    presentationEmpty.hidden = false;
+    presentationEmpty.textContent = "PPT жагсаалтыг ачаалж чадсангүй. Supabase-ийн шинэ setup.sql-ийг ажиллуулна уу.";
+    return;
+  }
+  presentationItems = data || [];
+  presentationGrid.replaceChildren();
+  presentationEmpty.hidden = presentationItems.length > 0;
+  presentationItems.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "presentation-card";
+    const cover = document.createElement("div");
+    cover.className = "presentation-card-cover";
+    cover.setAttribute("aria-hidden", "true");
+    cover.textContent = "▤";
+    const body = document.createElement("div");
+    body.className = "presentation-card-body";
+    const title = document.createElement("h3");
+    title.textContent = item.title;
+    const date = document.createElement("small");
+    date.textContent = `${item.file_name} · ${new Date(item.created_at).toLocaleDateString("mn-MN")}`;
+    const actions = document.createElement("div");
+    actions.className = "presentation-card-actions";
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "presentation-open";
+    open.textContent = "Томоор үзэх";
+    open.addEventListener("click", () => openPresentation(item));
+    actions.append(open);
+    if (currentTeacherSession) {
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "presentation-delete";
+      remove.textContent = "Устгах";
+      remove.addEventListener("click", async () => {
+        if (!window.confirm(`“${item.title}” PPT файлыг устгах уу?`)) return;
+        remove.disabled = true;
+        remove.textContent = "Устгаж байна…";
+        try {
+          const { error: rowError } = await supabaseClient.from("presentations").delete().eq("id", item.id);
+          if (rowError) throw rowError;
+          const { error: fileError } = await supabaseClient.storage.from("presentations").remove([item.file_path]);
+          if (fileError) window.alert("PPT жагсаалтаас устсан ч файл хадгалах сангаас устсангүй.");
+          await loadPresentations();
+        } catch (error) {
+          remove.disabled = false;
+          remove.textContent = "Устгах";
+          window.alert(`Устгаж чадсангүй: ${error?.message || "Тодорхойгүй алдаа"}`);
+        }
+      });
+      actions.append(remove);
+    }
+    body.append(title, date, actions);
+    card.append(cover, body);
+    presentationGrid.append(card);
+  });
+}
+
+function updatePresentationAccess(session) {
+  presentationManager.hidden = !session;
+  presentationLoginNote.hidden = Boolean(session);
+}
+
+if (sharedMode) {
+  updatePresentationAccess(currentTeacherSession);
+  loadPresentations();
+  supabaseClient.auth.onAuthStateChange((_event, session) => {
+    updatePresentationAccess(session);
+    loadPresentations();
+  });
+} else {
+  updatePresentationAccess(null);
+}
+
+presentationForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const status = presentationForm.querySelector(".presentation-status");
+  const submit = presentationForm.querySelector(".presentation-submit");
+  const file = presentationForm.elements.file.files[0];
+  const title = presentationForm.elements.title.value.trim();
+  const validExtension = file && /\.(ppt|pptx)$/i.test(file.name);
+  if (!currentTeacherSession || !sharedMode) {
+    status.textContent = "PPT оруулахын тулд багшийн эрхээр нэвтэрнэ үү.";
+    status.classList.add("error");
+    return;
+  }
+  if (!file || !validExtension || file.size > 50 * 1024 * 1024) {
+    status.textContent = "PPT эсвэл PPTX файл сонгоно уу. Файл 50 MB-аас бага байх ёстой.";
+    status.classList.add("error");
+    return;
+  }
+  submit.disabled = true;
+  status.classList.remove("error");
+  status.textContent = "PPT файлыг байршуулж байна…";
+  try {
+    const { data: { session }, error: sessionError } = await supabaseClient.auth.getSession();
+    if (sessionError || !session) throw sessionError || new Error("Нэвтрэх хугацаа дууссан байна.");
+    const extension = file.name.toLowerCase().endsWith(".pptx") ? "pptx" : "ppt";
+    const filePath = `${Date.now()}-${Math.random().toString(36).slice(2)}.${extension}`;
+    const projectRef = new URL(supabaseConfig.url).hostname.split(".")[0];
+    const mimeType = extension === "pptx" ? "application/vnd.openxmlformats-officedocument.presentationml.presentation" : "application/vnd.ms-powerpoint";
+    if (!window.tus?.Upload) throw new Error("Файл байршуулах сан ачаалагдсангүй.");
+    await new Promise((resolve, reject) => {
+      const upload = new window.tus.Upload(file, {
+        endpoint: `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`,
+        retryDelays: [0, 3000, 5000, 10000, 20000],
+        headers: { authorization: `Bearer ${session.access_token}`, apikey: supabaseConfig.publishableKey },
+        metadata: { bucketName: "presentations", objectName: filePath, contentType: mimeType, cacheControl: "3600", upsert: "false" },
+        chunkSize: 6 * 1024 * 1024,
+        onError: reject,
+        onProgress: (uploaded, total) => { status.textContent = `Байршуулж байна… ${Math.round(uploaded / total * 100)}%`; },
+        onSuccess: resolve
+      });
+      upload.start();
+    });
+    const { error } = await supabaseClient.from("presentations").insert({ title, file_path: filePath, file_name: file.name, created_by: currentTeacherSession.user.id });
+    if (error) {
+      await supabaseClient.storage.from("presentations").remove([filePath]);
+      throw error;
+    }
+    presentationForm.reset();
+    status.textContent = "PPT амжилттай нэмэгдлээ.";
+    await loadPresentations();
+  } catch (error) {
+    status.textContent = `Байршуулж чадсангүй: ${error?.message || "Supabase тохиргоог шалгана уу."}`;
+    status.classList.add("error");
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+presentationZoom.addEventListener("input", () => setPresentationScale(presentationZoom.value));
+presentationDialog.querySelector('[data-zoom="out"]').addEventListener("click", () => setPresentationScale(Number(presentationZoom.value) - 10));
+presentationDialog.querySelector('[data-zoom="in"]').addEventListener("click", () => setPresentationScale(Number(presentationZoom.value) + 10));
+presentationDialog.querySelector(".presentation-view-close").addEventListener("click", () => presentationDialog.close());
+presentationDialog.querySelector("[data-fullscreen]").addEventListener("click", async () => {
+  try {
+    if (!document.fullscreenElement) await presentationDialog.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch { /* The viewer remains in its full-window dialog. */ }
+});
+presentationDialog.addEventListener("close", () => { presentationFrame.src = "about:blank"; });
+presentationDialog.addEventListener("click", event => { if (event.target === presentationDialog) presentationDialog.close(); });
