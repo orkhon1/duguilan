@@ -118,7 +118,9 @@ function renderAchievements() {
       detail.textContent = achievement.detail;
       card.append(detail);
     }
-    if (!sharedMode || (currentTeacherSession && (achievement.createdBy === currentTeacherSession.user.id || (!achievement.createdBy && achievement.teacher === currentTeacherSession.user.email)))) {
+    const signedInEmail = currentTeacherSession?.user?.email?.trim().toLowerCase();
+    const canDeleteAchievement = !sharedMode || signedInEmail === "sundui920@gmail.com" || (currentTeacherSession && (achievement.createdBy === currentTeacherSession.user.id || (!achievement.createdBy && achievement.teacher?.trim().toLowerCase() === signedInEmail)));
+    if (canDeleteAchievement) {
       const removeButton = document.createElement("button");
       removeButton.type = "button";
       removeButton.className = "achievement-delete";
