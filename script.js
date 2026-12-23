@@ -1,7 +1,7 @@
 const clubs = [
-  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", photo: "https://images.tcdn.com.br/img/img_prod/672486/maquete_casa_automatizada_anuncio_para_empresas_3029_2_7031964c1aaa0416b3fd8e0fa9249702.jpg", color: "#5878d8" },
+  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", photo: "https://raw.githubusercontent.com/BedirZanaDemir/AKILLI_EV_ARDUINO/master/resimler/4.jpg", color: "#5878d8" },
   { icon: "🎨", name: "Дүрслэх урлаг, зураг", role: "Дүрслэх урлагийн багш", about: "Өнгө, дүрс, олон төрлийн арга барилаар өөрийн санааг бүтээл болгон илэрхийлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1000&q=80", color: "#df805b" },
-  { icon: "📖", name: "Орос хэл, шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг уншиж, дуудлага, үгийн сан болон уран зохиолын мэдрэмжээ хөгжүүлнэ.", category: "Хэл", photo: "https://www.moscowbooks.ru/image/book/816/orig/i816939.jpg?cu=20240731110503", photoLabel: "РУССКАЯ ПОЭЗИЯ · ПУШКИН", color: "#51a28b" },
+  { icon: "📖", name: "Орос хэл, шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг уншиж, дуудлага, үгийн сан болон уран зохиолын мэдрэмжээ хөгжүүлнэ.", category: "Хэл", photo: "https://www.moscowbooks.ru/image/book/816/orig/i816939.jpg?cu=20240731110503", photoLabel: "РУССКАЯ ПОЭЗИЯ · ПУШКИН", photoFit: "contain", color: "#51a28b" },
   { icon: "✍️", name: "Англи хэлээр эсээ бичих", role: "Англи хэлний багш", about: "Санаагаа цэгцэлж, англи хэлээр ойлгомжтой, өөрийн өнгө аястай бичиж сурна.", category: "Хэл", photo: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=80", color: "#9374cf" },
   { icon: "📐", name: "Бага ангийн математик", role: "Бага ангийн багш", about: "Сэтгэн бодох чадвараа хөгжүүлж, математикийн сонирхолтой бодлого, даалгаврыг хамтдаа бодно.", category: "Технологи, математик", photo: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1000&q=80", color: "#4195a2" },
   { icon: "🎸", name: "Укүлэлэ", role: "Хөгжмийн багш", about: "Укүлэлэгийн үндсэн аккорд, хэмнэл сурч, дуртай аялгуугаа тоглож эхэлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80", color: "#d39a4b" },
@@ -279,6 +279,12 @@ function createClubPhotoElement(club, className) {
   if (!sources.length) return null;
   const frame = document.createElement("div");
   frame.className = `${className}${sources.length > 1 ? " club-photo-pair" : ""}`;
+  if (className === "card-photo") {
+    const compact = window.matchMedia("(max-width: 620px)").matches;
+    const height = compact ? 112 : 140;
+    const horizontalInset = compact ? 15 : 20;
+    frame.style.cssText = `position:relative;display:grid;grid-template-columns:${sources.length > 1 ? "1fr 1fr" : "1fr"};gap:3px;align-self:stretch;flex:0 0 ${height}px;width:calc(100% + ${horizontalInset * 2}px);height:${height}px;min-height:${height}px;max-height:${height}px;margin:-${horizontalInset}px -${horizontalInset}px ${compact ? 12 : 15}px;overflow:hidden;background:#eef0f5`;
+  }
   sources.forEach((source, index) => {
     const image = document.createElement("img");
     image.src = source;
@@ -286,7 +292,8 @@ function createClubPhotoElement(club, className) {
       ? `${club.name} — ${index === 0 ? "бүжиг" : "Япон ятга"}`
       : `${club.name} дугуйлангийн бодит үйл ажиллагааны зураг`;
     image.loading = "lazy";
-    image.onerror = () => image.remove();
+    image.style.cssText = `display:block;width:100%;height:${className === "card-photo" ? (window.matchMedia("(max-width: 620px)").matches ? 112 : 140) : "100%"};min-width:0;object-fit:${club.photoFit || "cover"};object-position:center;background:#eef0f5`;
+    image.onerror = () => { image.remove(); if (!frame.querySelector("img")) frame.remove(); };
     frame.append(image);
   });
   if (club.photoLabel) {
@@ -294,6 +301,7 @@ function createClubPhotoElement(club, className) {
     label.className = "club-photo-label";
     label.lang = "ru";
     label.textContent = club.photoLabel;
+    label.style.cssText = "position:absolute;left:10px;bottom:10px;z-index:2;padding:5px 8px;border-radius:4px;background:#172033d9;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em";
     frame.append(label);
   }
   return frame;
