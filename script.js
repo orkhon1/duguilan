@@ -714,12 +714,11 @@ function render(filter = "Бүгд") {
     card.className = "card";
     card.style.setProperty("--card-accent", club.color);
     card.setAttribute("aria-label", `${club.name} — дэлгэрэнгүй мэдээлэл`);
+
     const icon = document.createElement("span");
     icon.className = "card-icon";
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = club.icon;
-    const photo = createClubPhotoElement(club, "card-photo");
-    if (photo) photo.addEventListener("error", () => { photo.remove(); card.insertBefore(icon, title); }, true);
     const title = document.createElement("b");
     title.textContent = club.name;
     const role = document.createElement("small");
@@ -728,14 +727,27 @@ function render(filter = "Бүгд") {
     arrow.className = "arrow";
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "↗";
-    if (photo) card.append(photo, title, role, arrow);
-    else card.append(icon, title, role, arrow);
+
+    const photo = createClubPhotoElement(club, "card-photo");
+    if (photo) {
+      photo.querySelectorAll("img").forEach(image => {
+        image.addEventListener("error", () => {
+          image.remove();
+          if (!photo.querySelector("img")) {
+            photo.remove();
+            if (!icon.isConnected) card.insertBefore(icon, title);
+          }
+        }, { once: true });
+      });
+      card.append(photo, title, role, arrow);
+    } else {
+      card.append(icon, title, role, arrow);
+    }
     card.addEventListener("click", () => openClub(club));
     grid.append(card);
   });
   nav.querySelectorAll("button").forEach(button => button.setAttribute("aria-pressed", String(button.textContent === filter)));
 }
-
 categories.forEach(category => {
   const button = document.createElement("button");
   button.type = "button";
@@ -748,7 +760,12 @@ dialog.querySelector(".dialog-close").addEventListener("click", () => dialog.clo
 dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
 document.addEventListener("keydown", event => { if (event.key === "Escape" && dialog.open) dialog.close(); });
 document.querySelector("#year").textContent = new Date().getFullYear();
-render();
+const initialClubFilter = () => nav.querySelector('button[aria-pressed="true"]')?.textContent || "Бүгд";
+render("Бүгд");
+document.addEventListener("DOMContentLoaded", () => render(initialClubFilter()), { once: true });
+window.addEventListener("pageshow", () => {
+  if (!grid.children.length) render(initialClubFilter());
+});
 loadClubProjectFeed();
 
 // Shared PowerPoint library
