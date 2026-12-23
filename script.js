@@ -352,9 +352,9 @@ function renderClubWorkSection(club, workSection) {
 
   const form = document.createElement("form");
   form.className = "club-work-form";
-  form.innerHTML = `<label>Ажлын нэр<input name="title" type="text" maxlength="120" required placeholder="Жишээ: Роботын төсөл"></label>
+  form.innerHTML = `<label>Ажлын нэр<input name="title" type="text" required placeholder="Жишээ: Роботын төсөл"></label>
     <label>Зураг эсвэл бичлэг<input name="media" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime" required><small>Зураг эсвэл MP4/WebM бичлэг · 40 MB хүртэл</small></label>
-    <label class="club-work-description-field">Тайлбар<textarea name="description" rows="3" maxlength="600" required placeholder="Хийсэн ажил, зорилго, үр дүнгээ бичнэ үү"></textarea></label>
+    <label class="club-work-description-field">Тайлбар<textarea name="description" rows="3" required placeholder="Хийсэн ажил, зорилго, үр дүнгээ бичнэ үү"></textarea></label>
     <div class="club-work-upload-preview" hidden></div>
     <button class="club-work-submit" type="submit">Ажил нэмэх <span aria-hidden="true">→</span></button>
     <p class="club-work-status" role="status" aria-live="polite"></p>`;
@@ -448,7 +448,8 @@ function createDeleteButton(project, club, workSection) {
   button.type = "button";
   button.className = "club-project-delete";
   button.textContent = "Ажлыг устгах";
-  button.addEventListener("click", async () => {
+  button.addEventListener("click", async event => {
+    event.stopPropagation();
     const userId = currentTeacherSession?.user?.id;
     if (!userId || !canDeleteClubProject(project)) return;
     if (!window.confirm(`"${project.title}" ажлыг устгах уу?`)) return;
@@ -529,6 +530,34 @@ async function submitClubWork(event, club, form) {
   }
 }
 
+function openClubProjectDetails(project) {
+  const content = dialog.querySelector(".dialog-content");
+  content.replaceChildren();
+  const media = document.createElement(project.media_type.startsWith("video/") ? "video" : "img");
+  media.className = "project-detail-media";
+  media.src = supabaseClient.storage.from("club-projects").getPublicUrl(project.media_path).data.publicUrl;
+  if (media.tagName === "VIDEO") {
+    media.controls = true;
+    media.preload = "metadata";
+    media.playsInline = true;
+  } else {
+    media.alt = project.title;
+  }
+  const meta = document.createElement("p");
+  meta.className = "project-detail-meta";
+  meta.textContent = `${project.club_name} · ${new Date(project.created_at).toLocaleDateString("mn-MN")}`;
+  const title = document.createElement("h3");
+  title.id = "dialog-title";
+  title.textContent = project.title;
+  const description = document.createElement("p");
+  description.className = "project-detail-description";
+  description.textContent = project.description;
+  const teacher = document.createElement("small");
+  teacher.className = "project-detail-teacher";
+  teacher.textContent = project.teacher_name;
+  content.append(media, meta, title, description, teacher);
+  dialog.showModal();
+}
 let clubFeedRequestId = 0;
 
 async function loadClubProjectFeed() {
@@ -556,11 +585,26 @@ async function loadClubProjectFeed() {
     projects.forEach(project => {
       const card = document.createElement("article");
       card.className = "club-feed-card";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.setAttribute("aria-label", `${project.title} — дэлгэрэнгүй харах`);
+      card.addEventListener("click", () => openClubProjectDetails(project));
+      card.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openClubProjectDetails(project);
+        }
+      });
       const mediaUrl = supabaseClient.storage.from("club-projects").getPublicUrl(project.media_path).data.publicUrl;
       const media = document.createElement(project.media_type.startsWith("video/") ? "video" : "img");
       media.className = "club-feed-media";
       media.src = mediaUrl;
-      if (media.tagName === "VIDEO") { media.controls = true; media.preload = "metadata"; media.playsInline = true; }
+      if (media.tagName === "VIDEO") {
+        media.controls = true;
+        media.preload = "metadata";
+        media.playsInline = true;
+        media.addEventListener("click", event => event.stopPropagation());
+      }
       else { media.alt = `${project.title} — ${project.club_name}`; media.loading = "lazy"; }
       const body = document.createElement("div");
       body.className = "club-feed-body";
