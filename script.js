@@ -529,7 +529,10 @@ async function submitClubWork(event, club, form) {
   }
 }
 
+let clubFeedRequestId = 0;
+
 async function loadClubProjectFeed() {
+  const requestId = ++clubFeedRequestId;
   const feed = document.querySelector(".club-project-feed");
   const empty = document.querySelector(".club-feed-empty");
   feed.replaceChildren();
@@ -543,12 +546,14 @@ async function loadClubProjectFeed() {
       .select("id,club_id,club_name,title,description,media_path,media_type,teacher_name,created_at,created_by")
       .order("created_at", { ascending: false });
     if (error) throw error;
-    empty.hidden = data.length > 0;
-    if (!data.length) {
+    if (requestId !== clubFeedRequestId) return;
+    const projects = [...new Map(data.map(project => [project.id, project])).values()];
+    empty.hidden = projects.length > 0;
+    if (!projects.length) {
       empty.textContent = "Одоогоор дугуйлангийн ажил нэмээгүй байна.";
       return;
     }
-    data.forEach(project => {
+    projects.forEach(project => {
       const card = document.createElement("article");
       card.className = "club-feed-card";
       const mediaUrl = supabaseClient.storage.from("club-projects").getPublicUrl(project.media_path).data.publicUrl;
@@ -578,6 +583,7 @@ async function loadClubProjectFeed() {
       feed.append(card);
     });
   } catch {
+    if (requestId !== clubFeedRequestId) return;
     empty.hidden = false;
     empty.textContent = "Дугуйлангийн ажлын мэдээллийг ачаалж чадсангүй.";
   }
