@@ -335,7 +335,7 @@ function renderClubWorkSection(club, workSection) {
     note.className = "club-work-note";
     note.textContent = "Багшийн эрхээр нэвтэрсний дараа зураг, бичлэг нэмэх боломжтой.";
     const loginLink = document.createElement("a");
-    loginLink.href = "#achievements";
+    loginLink.href = "#teacher-access";
     loginLink.textContent = "Багшаар нэвтрэх";
     loginLink.addEventListener("click", () => dialog.close());
     workSection.append(note, loginLink);
