@@ -79,3 +79,19 @@ dialog{width:min(700px,calc(100% - 32px))}.club-about{color:#626c7f;font-size:13
 .achievement-card{width:100%;max-width:340px}
 .achievement-photo{width:100%;height:190px;max-height:190px;object-fit:contain}
 @media(max-width:620px){.achievement-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}.achievement-card{max-width:none}.achievement-photo{height:165px;max-height:165px}}
+
+/* Багш нарын танилцуулгыг жигд, том картын загварт оруулах */
+.teachers-section{padding:72px 0 82px;background:var(--canvas)}
+.teachers-section .wrap{width:min(1120px,calc(100% - 48px))}
+.teachers-section .section-heading{margin-bottom:26px}
+.teacher-grid{display:grid;max-width:100%;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;overflow:visible;padding:0}
+.teacher-card{min-width:0;overflow:hidden;border:1px solid #e6e9f1;border-radius:12px;background:#fff;box-shadow:0 8px 24px #1720330a;transition:transform .2s,box-shadow .2s,border-color .2s}
+.teacher-card:hover{transform:translateY(-4px);border-color:#d8d4f5;box-shadow:0 16px 34px #17203316}
+.teacher-card img,.teacher-placeholder{display:grid;width:100%;height:auto;aspect-ratio:4/5;object-fit:contain;object-position:center;background:linear-gradient(145deg,#f4f5fa,#e9edf5)}
+.teacher-placeholder{place-items:center;padding:16px;color:#81899b;font-size:13px}
+.teacher-card figcaption{min-height:100px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:15px 17px;text-align:left;border-top:1px solid #f0f1f5}
+.teacher-card figcaption b{color:#172033;font-size:15px;line-height:1.4;font-weight:800}
+.teacher-card figcaption small{color:#727b8d;font-size:11px;line-height:1.45}
+.teacher-card figcaption .teacher-achievements{padding-top:5px;border-top:1px solid #f0f1f5;color:#6254d9!important}
+@media(max-width:760px){.teacher-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.teacher-card figcaption{min-height:92px;padding:12px}}
+@media(max-width:480px){.teachers-section{padding:52px 0 60px}.teachers-section .wrap{width:calc(100% - 32px)}.teacher-grid{grid-template-columns:1fr;gap:13px}.teacher-card{display:grid;grid-template-columns:minmax(110px,36%) 1fr;align-items:stretch}.teacher-card img,.teacher-placeholder{height:100%;min-height:150px;aspect-ratio:auto}.teacher-card figcaption{min-height:150px;border-top:0;border-left:1px solid #f0f1f5;padding:12px}}
