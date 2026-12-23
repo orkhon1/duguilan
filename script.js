@@ -1,12 +1,12 @@
 const clubs = [
-  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", color: "#5878d8" },
-  { icon: "🎨", name: "Дүрслэх урлаг, зураг", role: "Дүрслэх урлагийн багш", about: "Өнгө, дүрс, олон төрлийн арга барилаар өөрийн санааг бүтээл болгон илэрхийлнэ.", category: "Урлаг", color: "#df805b" },
-  { icon: "📖", name: "Орос шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг, уран зохиол уншиж, хэлний мэдрэмж болон унших чадвараа хөгжүүлнэ.", category: "Хэл", color: "#51a28b" },
-  { icon: "✍️", name: "Англи хэлээр эсээ бичих", role: "Англи хэлний багш", about: "Санаагаа цэгцэлж, англи хэлээр ойлгомжтой, өөрийн өнгө аястай бичиж сурна.", category: "Хэл", color: "#9374cf" },
-  { icon: "📐", name: "Бага ангийн математик", role: "Бага ангийн багш", about: "Сэтгэн бодох чадвараа хөгжүүлж, математикийн сонирхолтой бодлого, даалгаврыг хамтдаа бодно.", category: "Технологи, математик", color: "#4195a2" },
-  { icon: "🎸", name: "Укүлэлэ", role: "Хөгжмийн багш", about: "Укүлэлэгийн үндсэн аккорд, хэмнэл сурч, дуртай аялгуугаа тоглож эхэлнэ.", category: "Урлаг", color: "#d39a4b" },
-  { icon: "🌸", name: "Бүжиг, Япон ятга хөгжим", role: "Хөгжмийн багш", about: "Бүжгийн хөдөлгөөн, Япон ятгын аялгуугаар дамжуулан урлаг, соёлтой танилцана.", category: "Урлаг", color: "#cf6f91" },
-  { icon: "🎤", name: "Дуулах урлаг", role: "Дууны багш", about: "Дуу хоолойн техник, зөв амьсгалд суралцаж, дуугаар өөрийгөө илэрхийлнэ.", category: "Урлаг", color: "#b070a2" }
+  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", photo: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80", color: "#5878d8" },
+  { icon: "🎨", name: "Дүрслэх урлаг, зураг", role: "Дүрслэх урлагийн багш", about: "Өнгө, дүрс, олон төрлийн арга барилаар өөрийн санааг бүтээл болгон илэрхийлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1000&q=80", color: "#df805b" },
+  { icon: "📖", name: "Орос шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг, уран зохиол уншиж, хэлний мэдрэмж болон унших чадвараа хөгжүүлнэ.", category: "Хэл", photo: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=80", color: "#51a28b" },
+  { icon: "✍️", name: "Англи хэлээр эсээ бичих", role: "Англи хэлний багш", about: "Санаагаа цэгцэлж, англи хэлээр ойлгомжтой, өөрийн өнгө аястай бичиж сурна.", category: "Хэл", photo: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=80", color: "#9374cf" },
+  { icon: "📐", name: "Бага ангийн математик", role: "Бага ангийн багш", about: "Сэтгэн бодох чадвараа хөгжүүлж, математикийн сонирхолтой бодлого, даалгаврыг хамтдаа бодно.", category: "Технологи, математик", photo: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1000&q=80", color: "#4195a2" },
+  { icon: "🎸", name: "Укүлэлэ", role: "Хөгжмийн багш", about: "Укүлэлэгийн үндсэн аккорд, хэмнэл сурч, дуртай аялгуугаа тоглож эхэлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80", color: "#d39a4b" },
+  { icon: "🌸", name: "Бүжиг, Япон ятга хөгжим", role: "Хөгжмийн багш", about: "Бүжгийн хөдөлгөөн, Япон ятгын аялгуугаар дамжуулан урлаг, соёлтой танилцана.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1000&q=80", color: "#cf6f91" },
+  { icon: "🎤", name: "Дуулах урлаг", role: "Дууны багш", about: "Дуу хоолойн техник, зөв амьсгалд суралцаж, дуугаар өөрийгөө илэрхийлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1000&q=80", color: "#b070a2" }
 ];
 
 // Багш бүрийн нэр, зэрэг дэв, амжилтыг энд тус тусад нь бичнэ.
@@ -385,6 +385,13 @@ function openClub(club) {
   const icon = document.createElement("div");
   icon.className = "dialog-icon";
   icon.textContent = club.icon;
+  const clubPhoto = club.photo ? document.createElement("img") : null;
+  if (clubPhoto) {
+    clubPhoto.className = "club-dialog-photo";
+    clubPhoto.src = club.photo;
+    clubPhoto.alt = `${club.name} дугуйлангийн зураг`;
+    clubPhoto.onerror = () => clubPhoto.remove();
+  }
   const title = document.createElement("h3");
   title.id = "dialog-title";
   title.textContent = club.name;
@@ -406,7 +413,7 @@ function openClub(club) {
   });
   const workSection = document.createElement("section");
   workSection.className = "club-work-section";
-  content.append(icon, title, role, about, details, workSection);
+  content.append(clubPhoto || icon, title, role, about, details, workSection);
   renderClubWorkSection(club, workSection);
   dialog.showModal();
   if (sharedMode) loadClubProjects(club, workSection);
@@ -646,6 +653,14 @@ function render(filter = "Бүгд") {
     icon.className = "card-icon";
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = club.icon;
+    const photo = club.photo ? document.createElement("img") : null;
+    if (photo) {
+      photo.className = "card-photo";
+      photo.src = club.photo;
+      photo.alt = `${club.name} дугуйлангийн үйл ажиллагаа`;
+      photo.loading = "lazy";
+      photo.onerror = () => { photo.remove(); card.insertBefore(icon, title); };
+    }
     const title = document.createElement("b");
     title.textContent = club.name;
     const role = document.createElement("small");
@@ -654,7 +669,8 @@ function render(filter = "Бүгд") {
     arrow.className = "arrow";
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "↗";
-    card.append(icon, title, role, arrow);
+    if (photo) card.append(photo, title, role, arrow);
+    else card.append(icon, title, role, arrow);
     card.addEventListener("click", () => openClub(club));
     grid.append(card);
   });
