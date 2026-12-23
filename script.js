@@ -476,8 +476,9 @@ async function submitClubWork(event, club, form) {
     if (error) throw error;
     await loadClubProjects(club, document.querySelector(".club-work-section"));
     await loadClubProjectFeed();
-  } catch {
-    status.textContent = "Хадгалж чадсангүй. Нэвтрэлт болон серверийн тохиргоог шалгана уу.";
+  } catch (error) {
+    const detail = error?.message || error?.originalResponse?.getBody?.() || error?.statusText || "Тодорхойгүй алдаа";
+    status.textContent = `Хадгалж чадсангүй: ${String(detail).slice(0, 240)}`;
     status.classList.add("error");
   } finally {
     if (submit.isConnected) submit.disabled = false;
