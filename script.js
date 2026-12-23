@@ -197,6 +197,11 @@ if (sharedMode) {
     teacherLogout.hidden = !session;
     achievementManager.hidden = !session;
     teacherAuthStatus.textContent = session ? "Багшийн эрхээр нэвтэрсэн байна." : "Амжилт оруулахын тулд багш нэвтэрнэ үү.";
+    loadClubProjectFeed();
+    if (session && activeClub) {
+      const workSection = dialog.querySelector(".club-work-section");
+      if (workSection) loadClubProjects(activeClub, workSection);
+    }
   };
   supabaseClient.auth.onAuthStateChange((_event, session) => updateTeacherAccess(session));
   supabaseClient.auth.getSession().then(({ data }) => updateTeacherAccess(data.session));
@@ -313,6 +318,9 @@ function renderClubWorkSection(club, workSection) {
       workCard.append(title);
       if (date.textContent) workCard.append(date);
       if (description.textContent) workCard.append(description);
+      if (canDeleteClubProject(project)) {
+        workCard.append(createDeleteButton(project, club, workSection));
+      }
       workGrid.append(workCard);
     });
     workSection.append(workGrid);
@@ -406,7 +414,7 @@ function openClub(club) {
 
 async function loadClubProjects(club, workSection) {
   const { data, error } = await supabaseClient.from("club_projects")
-    .select("id,club_id,title,description,media_path,media_type,teacher_name,created_at")
+    .select("id,club_id,title,description,media_path,media_type,teacher_name,created_at,created_by")
     .eq("club_id", club.id)
     .order("created_at", { ascending: false });
   if (error) {
@@ -417,6 +425,9 @@ async function loadClubProjects(club, workSection) {
     return;
   }
   clubProjectsCache.set(club.id, data.map(row => ({
+    id: row.id,
+    createdBy: row.created_by,
+    mediaPath: row.media_path,
     url: supabaseClient.storage.from("club-projects").getPublicUrl(row.media_path).data.publicUrl,
     mediaType: row.media_type,
     title: row.title,
@@ -427,6 +438,38 @@ async function loadClubProjects(club, workSection) {
   if (activeClub?.id === club.id && workSection.isConnected) renderClubWorkSection(club, workSection);
 }
 
+function canDeleteClubProject(project) {
+  const user = currentTeacherSession?.user;
+  return Boolean(user && (project.createdBy === user.id || (!project.createdBy && project.teacher === user.email)));
+}
+
+function createDeleteButton(project, club, workSection) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "club-project-delete";
+  button.textContent = "Ажлыг устгах";
+  button.addEventListener("click", async () => {
+    const userId = currentTeacherSession?.user?.id;
+    if (!userId || !canDeleteClubProject(project)) return;
+    if (!window.confirm(`"${project.title}" ажлыг устгах уу?`)) return;
+    button.disabled = true;
+    button.textContent = "Устгаж байна…";
+    try {
+      const { error } = await supabaseClient.from("club_projects").delete()
+        .eq("id", project.id);
+      if (error) throw error;
+      const { error: storageError } = await supabaseClient.storage.from("club-projects").remove([project.mediaPath]);
+      if (club && workSection) await loadClubProjects(club, workSection);
+      await loadClubProjectFeed();
+      if (storageError) window.alert("Ажил нийтлэлээс устлаа. Зургийн файлыг хадгалах сангаас устгахад алдаа гарлаа.");
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = "Ажлыг устгах";
+      window.alert(`Устгаж чадсангүй: ${error?.message || "Тодорхойгүй алдаа"}`);
+    }
+  });
+  return button;
+}
 function uploadClubMedia(file, club, status) {
   return new Promise(async (resolve, reject) => {
     if (!window.tus?.Upload) return reject(new Error("Upload сан ачаалагдсангүй."));
@@ -471,7 +514,8 @@ async function submitClubWork(event, club, form) {
       description: form.elements.description.value.trim(),
       media_path: mediaPath,
       media_type: file.type,
-      teacher_name: currentTeacherSession.user?.email || "Багш"
+      teacher_name: currentTeacherSession.user?.email || "Багш",
+      created_by: currentTeacherSession.user.id
     });
     if (error) throw error;
     await loadClubProjects(club, document.querySelector(".club-work-section"));
@@ -496,7 +540,7 @@ async function loadClubProjectFeed() {
   }
   try {
     const { data, error } = await supabaseClient.from("club_projects")
-      .select("id,club_id,club_name,title,description,media_path,media_type,teacher_name,created_at")
+      .select("id,club_id,club_name,title,description,media_path,media_type,teacher_name,created_at,created_by")
       .order("created_at", { ascending: false });
     if (error) throw error;
     empty.hidden = data.length > 0;
@@ -526,6 +570,10 @@ async function loadClubProjectFeed() {
       const teacher = document.createElement("small");
       teacher.textContent = project.teacher_name;
       body.append(clubLabel, title, description, teacher);
+      if (canDeleteClubProject({ createdBy: project.created_by, teacher: project.teacher_name })) {
+        const deleteProject = { id: project.id, createdBy: project.created_by, mediaPath: project.media_path, title: project.title, teacher: project.teacher_name };
+        body.append(createDeleteButton(deleteProject, null, null));
+      }
       card.append(media, body);
       feed.append(card);
     });
