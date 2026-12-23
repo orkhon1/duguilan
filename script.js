@@ -1,11 +1,11 @@
 const clubs = [
-  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", photo: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1000&q=80", color: "#5878d8" },
+  { icon: "🤖", name: "Arduino ба STEM технологи", role: "Мэдээлэл зүйн багш", about: "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.", category: "Технологи, математик", photo: "https://nuranetspace.com/project/images.project/smarthouse-1.jpeg", color: "#5878d8" },
   { icon: "🎨", name: "Дүрслэх урлаг, зураг", role: "Дүрслэх урлагийн багш", about: "Өнгө, дүрс, олон төрлийн арга барилаар өөрийн санааг бүтээл болгон илэрхийлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1000&q=80", color: "#df805b" },
-  { icon: "📖", name: "Орос шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг, уран зохиол уншиж, хэлний мэдрэмж болон унших чадвараа хөгжүүлнэ.", category: "Хэл", photo: "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1000&q=80", color: "#51a28b" },
+  { icon: "📖", name: "Орос хэл, шүлэг", role: "Орос хэлний багш", about: "Орос хэлээр шүлэг уншиж, дуудлага, үгийн сан болон уран зохиолын мэдрэмжээ хөгжүүлнэ.", category: "Хэл", photo: "https://travel.orb.ru/upload/iblock/ffe/e3hn0exmp1huuv266ewvk576txhzt49v.jpg", photoLabel: "РУССКИЕ СТИХИ", color: "#51a28b" },
   { icon: "✍️", name: "Англи хэлээр эсээ бичих", role: "Англи хэлний багш", about: "Санаагаа цэгцэлж, англи хэлээр ойлгомжтой, өөрийн өнгө аястай бичиж сурна.", category: "Хэл", photo: "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1000&q=80", color: "#9374cf" },
   { icon: "📐", name: "Бага ангийн математик", role: "Бага ангийн багш", about: "Сэтгэн бодох чадвараа хөгжүүлж, математикийн сонирхолтой бодлого, даалгаврыг хамтдаа бодно.", category: "Технологи, математик", photo: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=1000&q=80", color: "#4195a2" },
   { icon: "🎸", name: "Укүлэлэ", role: "Хөгжмийн багш", about: "Укүлэлэгийн үндсэн аккорд, хэмнэл сурч, дуртай аялгуугаа тоглож эхэлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1000&q=80", color: "#d39a4b" },
-  { icon: "🌸", name: "Бүжиг, Япон ятга хөгжим", role: "Хөгжмийн багш", about: "Бүжгийн хөдөлгөөн, Япон ятгын аялгуугаар дамжуулан урлаг, соёлтой танилцана.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=1000&q=80", color: "#cf6f91" },
+  { icon: "🌸", name: "Бүжиг, Япон ятга хөгжим", role: "Хөгжмийн багш", about: "Бүжгийн хөдөлгөөн, Япон ятгын аялгуугаар дамжуулан урлаг, соёлтой танилцана.", category: "Урлаг", photos: ["https://souke-kagetsu.sakura.ne.jp/img/DSCN2.JPG", "https://static.wixstatic.com/media/8593e7_3e1dea064c37436cbdcc85a5bbdf7a69~mv2.jpg/v1/fill/w_1620%2Ch_1080%2Cal_c/8593e7_3e1dea064c37436cbdcc85a5bbdf7a69~mv2.jpg"], color: "#cf6f91" },
   { icon: "🎤", name: "Дуулах урлаг", role: "Дууны багш", about: "Дуу хоолойн техник, зөв амьсгалд суралцаж, дуугаар өөрийгөө илэрхийлнэ.", category: "Урлаг", photo: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1000&q=80", color: "#b070a2" }
 ];
 
@@ -274,6 +274,30 @@ const dialog = document.querySelector("dialog");
 const emptyState = document.querySelector(".empty-state");
 const categories = ["Бүгд", ...new Set(clubs.map(club => club.category))];
 clubs.forEach((club, index) => { club.id = `club-${index}`; });
+function createClubPhotoElement(club, className) {
+  const sources = club.photos || (club.photo ? [club.photo] : []);
+  if (!sources.length) return null;
+  const frame = document.createElement("div");
+  frame.className = `${className}${sources.length > 1 ? " club-photo-pair" : ""}`;
+  sources.forEach((source, index) => {
+    const image = document.createElement("img");
+    image.src = source;
+    image.alt = sources.length > 1
+      ? `${club.name} — ${index === 0 ? "бүжиг" : "Япон ятга"}`
+      : `${club.name} дугуйлангийн бодит үйл ажиллагааны зураг`;
+    image.loading = "lazy";
+    image.onerror = () => image.remove();
+    frame.append(image);
+  });
+  if (club.photoLabel) {
+    const label = document.createElement("span");
+    label.className = "club-photo-label";
+    label.lang = "ru";
+    label.textContent = club.photoLabel;
+    frame.append(label);
+  }
+  return frame;
+}
 // Дугуйлан бүрийн хийж хэрэгжүүлж буй ажлыг энд зурагтай нь нэмнэ.
 const clubProjectsCache = new Map();
 let activeClub = null;
@@ -385,13 +409,7 @@ function openClub(club) {
   const icon = document.createElement("div");
   icon.className = "dialog-icon";
   icon.textContent = club.icon;
-  const clubPhoto = club.photo ? document.createElement("img") : null;
-  if (clubPhoto) {
-    clubPhoto.className = "club-dialog-photo";
-    clubPhoto.src = club.photo;
-    clubPhoto.alt = `${club.name} дугуйлангийн зураг`;
-    clubPhoto.onerror = () => clubPhoto.remove();
-  }
+  const clubPhoto = createClubPhotoElement(club, "club-dialog-photo");
   const title = document.createElement("h3");
   title.id = "dialog-title";
   title.textContent = club.name;
@@ -653,14 +671,8 @@ function render(filter = "Бүгд") {
     icon.className = "card-icon";
     icon.setAttribute("aria-hidden", "true");
     icon.textContent = club.icon;
-    const photo = club.photo ? document.createElement("img") : null;
-    if (photo) {
-      photo.className = "card-photo";
-      photo.src = club.photo;
-      photo.alt = `${club.name} дугуйлангийн үйл ажиллагаа`;
-      photo.loading = "lazy";
-      photo.onerror = () => { photo.remove(); card.insertBefore(icon, title); };
-    }
+    const photo = createClubPhotoElement(club, "card-photo");
+    if (photo) photo.addEventListener("error", () => { photo.remove(); card.insertBefore(icon, title); }, true);
     const title = document.createElement("b");
     title.textContent = club.name;
     const role = document.createElement("small");
