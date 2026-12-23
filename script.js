@@ -118,7 +118,38 @@ function renderAchievements() {
       detail.textContent = achievement.detail;
       card.append(detail);
     }
-    achievementGrid.append(card);
+    if (!sharedMode || (currentTeacherSession && (achievement.createdBy === currentTeacherSession.user.id || (!achievement.createdBy && achievement.teacher === currentTeacherSession.user.email)))) {
+      const removeButton = document.createElement("button");
+      removeButton.type = "button";
+      removeButton.className = "achievement-delete";
+      removeButton.textContent = "Устгах";
+      removeButton.setAttribute("aria-label", `${achievement.student} сурагчийн амжилтыг устгах`);
+      removeButton.addEventListener("click", async event => {
+        event.stopPropagation();
+        if (!window.confirm(`“${achievement.title}” амжилтыг устгах уу?`)) return;
+        removeButton.disabled = true;
+        removeButton.textContent = "Устгаж байна…";
+        try {
+          if (sharedMode) {
+            const { error } = await supabaseClient.from("student_achievements").delete().eq("id", achievement.id);
+            if (error) throw error;
+            studentAchievements = studentAchievements.filter(item => item.id !== achievement.id);
+            renderAchievements();
+            const { error: storageError } = await supabaseClient.storage.from("student-achievements").remove([achievement.photoPath]);
+            if (storageError) window.alert("Амжилт устсан боловч зургийн файлыг устгахад алдаа гарлаа.");
+          } else {
+            studentAchievements = studentAchievements.filter(item => item !== achievement);
+            localStorage.setItem(achievementsStorageKey, JSON.stringify(studentAchievements));
+            renderAchievements();
+          }
+        } catch (error) {
+          removeButton.disabled = false;
+          removeButton.textContent = "Устгах";
+          window.alert(`Устгаж чадсангүй: ${error?.message || "Тодорхойгүй алдаа"}`);
+        }
+      });
+      card.append(removeButton);
+    }    achievementGrid.append(card);
   });
 }
 
@@ -161,10 +192,13 @@ achievementPhoto.addEventListener("change", () => {
 
 async function loadSharedAchievements() {
   const { data, error } = await supabaseClient.from("student_achievements")
-    .select("id,student_name,club,teacher_name,title,event,year,detail,photo_path,created_at")
+    .select("id,student_name,club,teacher_name,title,event,year,detail,photo_path,created_by,created_at")
     .order("created_at", { ascending: false });
   if (error) throw error;
   studentAchievements = data.map(row => ({
+    id: row.id,
+    photoPath: row.photo_path,
+    createdBy: row.created_by,
     photo: supabaseClient.storage.from("student-achievements").getPublicUrl(row.photo_path).data.publicUrl,
     student: row.student_name,
     club: row.club,
@@ -193,6 +227,7 @@ if (sharedMode) {
   teacherLogout.addEventListener("click", () => supabaseClient.auth.signOut());
   const updateTeacherAccess = session => {
     currentTeacherSession = session;
+    renderAchievements();
     teacherLogin.hidden = Boolean(session);
     teacherLogout.hidden = !session;
     achievementManager.hidden = !session;
@@ -248,7 +283,7 @@ achievementForm.addEventListener("submit", async event => {
       if (uploadError) throw uploadError;
       const { error: insertError } = await supabaseClient.from("student_achievements").insert({
         student_name: record.student, club: record.club, teacher_name: record.teacher,
-        title: record.title, event: record.event, year: record.year, detail: record.detail, photo_path: photoPath
+        title: record.title, event: record.event, year: record.year, detail: record.detail, photo_path: photoPath, created_by: currentTeacherSession.user.id
       });
       if (insertError) throw insertError;
       await loadSharedAchievements();
