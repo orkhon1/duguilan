@@ -307,7 +307,7 @@ achievementForm.addEventListener("submit", async event => {
   }
 });const grid = document.querySelector(".grid");
 const nav = document.querySelector(".filters");
-const dialog = document.querySelector("dialog");
+const dialog = document.querySelector('dialog[aria-labelledby="dialog-title"]');
 const emptyState = document.querySelector(".empty-state");
 const categories = ["Бүгд", ...new Set(clubs.map(club => club.category))];
 clubs.forEach((club, index) => { club.id = `club-${index}`; });
