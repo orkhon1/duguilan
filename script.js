@@ -795,6 +795,8 @@ function openPresentation(item) {
   const url = supabaseClient.storage.from("presentations").getPublicUrl(item.file_path).data.publicUrl;
   const officeUrl = `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(url)}`;
   presentationDialog.querySelector(".presentation-view-title").textContent = item.title;
+  presentationDialog.querySelector(".presentation-download").href = url;
+  presentationDialog.querySelector(".presentation-view-status").textContent = "PPT харагчийг ачаалж байна…";
   presentationFrame.src = officeUrl;
   setPresentationScale(100);
   presentationDialog.showModal();
@@ -946,11 +948,21 @@ presentationZoom.addEventListener("input", () => setPresentationScale(presentati
 presentationDialog.querySelector('[data-zoom="out"]').addEventListener("click", () => setPresentationScale(Number(presentationZoom.value) - 10));
 presentationDialog.querySelector('[data-zoom="in"]').addEventListener("click", () => setPresentationScale(Number(presentationZoom.value) + 10));
 presentationDialog.querySelector(".presentation-view-close").addEventListener("click", () => presentationDialog.close());
-presentationDialog.querySelector("[data-fullscreen]").addEventListener("click", async () => {
+const presentationFullscreenTarget = presentationDialog.querySelector(".presentation-viewport");
+const presentationFullscreenButton = presentationDialog.querySelector("[data-fullscreen]");
+presentationFullscreenButton.addEventListener("click", async () => {
   try {
-    if (!document.fullscreenElement) await presentationDialog.requestFullscreen();
-    else await document.exitFullscreen();
-  } catch { /* The viewer remains in its full-window dialog. */ }
+    if (document.fullscreenElement === presentationFullscreenTarget) await document.exitFullscreen();
+    else await presentationFullscreenTarget.requestFullscreen();
+  } catch {
+    presentationDialog.querySelector(".presentation-view-status").textContent = "Бүтэн дэлгэц дэмжигдэхгүй байна. PPT харагч бүтэн цонхоор нээлттэй байна.";
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  presentationFullscreenButton.textContent = document.fullscreenElement === presentationFullscreenTarget ? "Дэлгэцээс гарах" : "Дэлгэц дүүргэх";
+});
+presentationFrame.addEventListener("load", () => {
+  presentationDialog.querySelector(".presentation-view-status").textContent = "";
 });
 presentationDialog.addEventListener("close", () => { presentationFrame.src = "about:blank"; });
 presentationDialog.addEventListener("click", event => { if (event.target === presentationDialog) presentationDialog.close(); });
