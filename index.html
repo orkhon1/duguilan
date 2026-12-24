@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261224-1">
+  <link rel="stylesheet" href="style.css?v=20261224-2">
 </head>
 <body>
   <header class="site-header">
@@ -119,13 +119,48 @@
     </section>
   </main>
   <footer><div class="wrap footer-inner"><a class="brand footer-brand" href="#top"><img class="brand-logo" src="images/logo.jpg" alt="" aria-hidden="true"><span>Авьяас хөгжил<small>БАГШ НАРЫН НЭГДЭЛ</small></span></a><p>Хүүхэд бүрд хөгжих боломж.</p><span class="copyright">© <span id="year"></span> Авьяас хөгжил баг</span></div></footer>
-  <dialog class="presentation-dialog" aria-labelledby="presentation-view-title">
+  <script>
+    (() => {
+      const clubDescriptions = [
+        "Хэлхээ угсарч, код бичин, технологийн санаагаа бодит бүтээл болгоно.",
+        "Өнгө, дүрс, олон төрлийн арга барилаар өөрийн санааг бүтээл болгон илэрхийлнэ.",
+        "Орос хэлээр шүлэг уншиж, дуудлага, үгийн сан болон уран зохиолын мэдрэмжээ хөгжүүлнэ.",
+        "Санаагаа цэгцэлж, англи хэлээр ойлгомжтой, өөрийн өнгө аястай бичиж сурна.",
+        "Сэтгэн бодох чадвараа хөгжүүлж, математикийн сонирхолтой бодлого, даалгаврыг хамтдаа бодно.",
+        "Укүлэлэгийн үндсэн аккорд, хэмнэл сурч, дуртай аялгуугаа тоглож эхэлнэ.",
+        "Бүжгийн хөдөлгөөн, Япон ятгын аялгуугаар дамжуулан урлаг, соёлтой танилцана.",
+        "Дуу хоолойн техник, зөв амьсгалд суралцаж, дуугаар өөрийгөө илэрхийлнэ."
+      ];
+      document.querySelectorAll("#clubs .grid > .card").forEach((card, index) => {
+        card.addEventListener("click", () => {
+          const dialog = document.querySelector('dialog[aria-labelledby="dialog-title"]');
+          if (!dialog) return;
+          const content = dialog.querySelector(".dialog-content");
+          content.replaceChildren();
+          const icon = document.createElement("div");
+          icon.className = "dialog-icon";
+          icon.textContent = card.querySelector(".card-icon")?.textContent || "✦";
+          const title = document.createElement("h3");
+          title.id = "dialog-title";
+          title.textContent = card.querySelector("b")?.textContent || "Дугуйлан";
+          const role = document.createElement("p");
+          role.className = "role";
+          role.textContent = card.querySelector("small")?.textContent || "";
+          const about = document.createElement("p");
+          about.className = "club-about";
+          about.textContent = clubDescriptions[index] || "Дугуйлангийн дэлгэрэнгүй мэдээлэл.";
+          content.append(icon, title, role, about);
+          dialog.showModal();
+        });
+      });
+    })();
+  </script>  <dialog class="presentation-dialog" aria-labelledby="presentation-view-title">
     <div class="presentation-toolbar"><div class="presentation-view-title" id="presentation-view-title"></div><div class="presentation-zoom-controls"><button type="button" data-zoom="out" aria-label="Жижигрүүлэх">−</button><input type="range" min="50" max="150" step="10" value="100" aria-label="Томруулах хэмжээг тохируулах"><span class="presentation-zoom-value">100%</span><button type="button" data-zoom="in" aria-label="Томруулах">+</button><button type="button" data-fullscreen>Дэлгэц дүүргэх</button></div><button class="presentation-view-close" type="button" aria-label="Хаах">×</button></div>
     <div class="presentation-viewport"><div class="presentation-stage-inner"><iframe title="PPT танилцуулга" allowfullscreen referrerpolicy="no-referrer"></iframe></div></div>
   </dialog>  <dialog aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Хаах">×</button><div class="dialog-content"></div></dialog>
   <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="backend-config.js"></script>
-  <script src="script.js?v=20261224-1"></script>
+  <script src="script.js?v=20261224-3"></script>
 </body>
 </html>
